@@ -139,6 +139,12 @@ SET @ignored = vsql_http.http_request(
 );
 ```
 
+`timeout` is in seconds and defaults to 30. The options JSON also takes the
+strings `proxy`, `user_agent`, `ssl_cert`, `ssl_key`, and `ssl_ca_bundle`. The
+`villagesql/server` Docker image has no CA certificates, so an `https://`
+request there fails with `Problem with the SSL CA cert (path? access rights?)`
+unless `ssl_ca_bundle` names a CA file.
+
 ### Extracting Response Fields
 
 ```sql
@@ -207,12 +213,12 @@ SELECT JSON_LENGTH(@resp, '$.headers');
 ## Testing
 
 The MTR test suite (`mysql-test/`) covers urlencode/urldecode correctness and all HTTP
-methods. HTTP tests run against a local `python3 -m http.server` instance — no
-external network access required. A separate `vsql_http_live` test hits
+methods. HTTP tests run against an embedded Python HTTP helper that the test starts, so
+they need no external network access. A separate `vsql_http_live` test hits
 `https://villagesql.com/robots.txt` to verify real HTTPS end-to-end; skip it
 when offline with `--skip-test=vsql_http_live`.
 
-### Option 1 (Default): Using installed VEB
+### Running the Tests
 
 **Linux:**
 ```bash
@@ -224,22 +230,6 @@ perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test
 ```bash
 cd ~/build/villagesql/mysql-test
 perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test
-```
-
-### Option 2: Using a specific VEB file
-
-**Linux:**
-```bash
-cd $HOME/build/villagesql/mysql-test
-VSQL_HTTP_VEB=/path/to/vsql_http/build/vsql_http.veb \
-  perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test
-```
-
-**macOS:**
-```bash
-cd ~/build/villagesql/mysql-test
-VSQL_HTTP_VEB=/path/to/vsql_http/build/vsql_http.veb \
-  perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test
 ```
 
 See [TESTING.md](TESTING.md) for full instructions including result file regeneration.

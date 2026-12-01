@@ -132,29 +132,17 @@ The extension includes test files using the MySQL Test Runner (MTR) framework:
   - `mysql-test/r/` directory contains `.result` files with expected output
 - **Test Files**:
   - `vsql_http_encode.test` - Tests URL encode/decode functions
-  - `vsql_http_requests.test` - Tests all HTTP methods against a local `python3 -m http.server`
+  - `vsql_http_requests.test` - Tests all HTTP methods against an embedded Python HTTP helper
   - `vsql_http_large.test` - Responses larger than the result buffer: whole content returned, one request per call (counted at a local helper server)
   - `vsql_http_live.test` - Tests real HTTPS against `villagesql.com/robots.txt` (skip when offline with `--skip-test=vsql_http_live`)
 
 ### Running Tests
 
-**Option 1 (Default): Using installed VEB**
-
-This method assumes the VEB is already installed to your VillageSQL veb_dir:
+The tests use the VEB installed in your VillageSQL `veb_dir`:
 
 ```bash
 cd /path/to/mysql-test
 perl mysql-test-run.pl --suite=/path/to/vsql-http/mysql-test
-```
-
-**Option 2: Using a specific VEB file**
-
-Use this to test a specific VEB build without installing it first:
-
-```bash
-cd /path/to/mysql-test
-VSQL_HTTP_VEB=/path/to/vsql-http/build/vsql_http.veb \
-  perl mysql-test-run.pl --suite=/path/to/vsql-http/mysql-test
 ```
 
 ### Creating or Updating Test Results
@@ -163,15 +151,14 @@ Use `--record` flag to generate or update expected `.result` files:
 
 ```bash
 cd /path/to/mysql-test
-VSQL_HTTP_VEB=/path/to/vsql-http/build/vsql_http.veb \
-  perl mysql-test-run.pl --suite=/path/to/vsql-http/mysql-test --record
+perl mysql-test-run.pl --suite=/path/to/vsql-http/mysql-test --record
 ```
 
 ### Test Guidelines
 
 - Tests should validate function output and behavior
 - Each test should install the extension, run tests, and clean up (uninstall extension)
-- HTTP tests use a local `python3 -m http.server` — no external network access required
+- HTTP tests use an embedded Python HTTP helper, so they need no external network access
 - **Error Handling**: HTTP functions return NULL with a warning on curl failure (`result.warning()`); never call `set_null()` after `warning()`, because it discards the warning
 
 ## Extension Installation
@@ -194,9 +181,8 @@ SELECT vsql_http.url_decode('hello%20world%20%26%20more');
 To add new functions to this extension:
 
 1. **Implement the VDF in `src/vsql_http.cc`**:
-   - Add the implementation function with signature: `void func_impl(vef_context_t*, vef_invalue_t*..., vef_vdf_result_t*)`
-   - Use the `http_call()` template wrapper for HTTP functions or `curl_codec_impl()` for encode/decode functions
-   - Check for NULL arguments and set `result->type = VEF_RESULT_NULL` on error
+   - HTTP functions take the per-statement state first, as in `static void http_get_1_impl(HttpState &st, StringArg url, StringResult result)`, and call `http_call()`, which returns NULL for a NULL URL
+   - Encode/decode functions use `curl_codec_impl()`
    - Include copyright header if creating new files
 
 2. **Register the function in the extension**:
