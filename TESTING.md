@@ -49,7 +49,7 @@ perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test --record
   from the argument width, because the decoded output is never longer
 
 **vsql_http_requests.test**
-- Starts a Python HTTP server on port 18777 serving `$MYSQLTEST_VARDIR`
+- Starts an embedded Python HTTP helper on a port the OS assigns
 - `http_get` → status 200, content_type present
 - `http()` generic GET → status 200
 - `http()` with custom header → status 200
@@ -60,7 +60,7 @@ perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test --record
   JSON
 - NULL URL → NULL return
 - Connection refused → NULL return with curl's error as Warning 3200
-- Tears down the HTTP server with `pkill` after the test
+- Stops the helper with its `stop_echo.sh` script after the test
 
 ## Notes
 
