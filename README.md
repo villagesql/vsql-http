@@ -35,20 +35,13 @@ extensions, or if you are working on this extension itself.
 
 ### Build Instructions
 
-**Linux:**
-```bash
-mkdir build
-cd build
-cmake .. -DVillageSQL_BUILD_DIR=$HOME/build/villagesql
-make -j $(getconf _NPROCESSORS_ONLN)
-```
+These steps are the same on Linux and macOS:
 
-**macOS:**
 ```bash
 mkdir build
 cd build
 cmake .. -DVillageSQL_BUILD_DIR="$HOME/build/villagesql"
-make -j $(sysctl -n hw.logicalcpu)
+make -j $(getconf _NPROCESSORS_ONLN)
 ```
 
 This creates `vsql_http.veb` in the build directory.
@@ -170,7 +163,7 @@ SELECT
 | `url_encode(text)` | Percent-encode a string |
 | `url_decode(text)` | Decode a percent-encoded string |
 
-All functions return NULL for NULL input. The HTTP functions also return NULL when
+A NULL `url` returns NULL, and so does NULL input to `url_encode` and `url_decode`. The HTTP functions also return NULL when
 the request fails (connection refused, DNS failure, timeout), with a warning that
 carries curl's error message:
 
@@ -220,15 +213,8 @@ when offline with `--skip-test=vsql_http_live`.
 
 ### Running the Tests
 
-**Linux:**
 ```bash
 cd $HOME/build/villagesql/mysql-test
-perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test
-```
-
-**macOS:**
-```bash
-cd ~/build/villagesql/mysql-test
 perl mysql-test-run.pl --suite=/path/to/vsql_http/mysql-test
 ```
 

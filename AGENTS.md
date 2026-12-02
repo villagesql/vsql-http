@@ -66,7 +66,7 @@ See `AGENTS.local.md` for machine-specific build paths and configurations.
 **Response JSON Shape:**
 All HTTP functions return a JSON string: `{"status": N, "content_type": "...", "headers": [["name","value"],...], "content": "..."}`
 
-All functions return NULL for NULL input. HTTP functions return NULL with Warning 3200 on connection failure.
+A NULL `url` returns NULL, and so does NULL input to `url_encode` and `url_decode`; a NULL method, content type, or body still sends the request. HTTP functions return NULL with Warning 3200 on connection failure.
 
 **Error Handling:**
 - HTTP functions return NULL with Warning 3200 on curl-level failure (connection refused, DNS failure, timeout); the warning text is curl's error message, e.g. `VDF error in function 'http_get': Couldn't connect to server`
