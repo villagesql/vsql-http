@@ -1,0 +1,27 @@
+{
+  "name": "vsql_http",
+  "label": "vsql_http",
+  "version": "0.0.5",
+  "description": "HTTP client functions for VillageSQL (pgsql-http compatible API)",
+  "maturity": "stable",
+  "license": "GPL-2.0",
+  "author": "VillageSQL Contributors",
+  "build_model": "cmake",
+  "abi_status": "stable",
+  "build_packages": {
+    "apt": [
+      "libcurl4-openssl-dev"
+    ],
+    "brew": [
+      "curl"
+    ]
+  },
+  "runtime_packages": {
+    "apt": [
+      "libcurl4t64"
+    ],
+    "brew": [
+      "curl"
+    ]
+  }
+}
